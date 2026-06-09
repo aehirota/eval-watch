@@ -1,0 +1,92 @@
+name: eval-watch
+
+# Runs monthly + on-demand. Pulls all three sibling repos via actions/checkout,
+# runs the eval-watch CLI, and commits the updated STATUS.md back to the
+# repository.
+#
+# Required secrets:
+#   ANTHROPIC_API_KEY  — for ARA's eval_runner.py (the only sibling making
+#                        real LLM calls; ~$2-3 per run at the 8-golden subset)
+#   FIRECRAWL_API_KEY  — for ARA's web scraping during the eval
+#
+# To trigger manually: Actions tab → eval-watch → Run workflow.
+
+on:
+  schedule:
+    # 1st of every month, 9am UTC. Cron syntax: minute hour day-of-month month day-of-week
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+    inputs:
+      triggered_by_note:
+        description: 'Optional note (e.g. "model upgrade test")'
+        required: false
+        default: ''
+
+permissions:
+  contents: write   # required to commit STATUS.md back to the repo
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60   # ARA's 8-golden eval can take ~15-25 minutes; cushion
+
+    steps:
+      - name: Checkout eval-watch
+        uses: actions/checkout@v4
+
+      - name: Checkout account-research-agent
+        uses: actions/checkout@v4
+        with:
+          repository: aehirota/account-research-agent
+          path: _siblings/account-research-agent
+
+      - name: Checkout signal-monitor
+        uses: actions/checkout@v4
+        with:
+          repository: aehirota/signal-monitor
+          path: _siblings/signal-monitor
+
+      - name: Checkout meeting-prep-agent
+        uses: actions/checkout@v4
+        with:
+          repository: aehirota/meeting-prep-agent
+          path: _siblings/meeting-prep-agent
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install eval-watch dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install sibling dependencies (ARA)
+        run: pip install -r _siblings/account-research-agent/requirements.txt
+
+      - name: Install sibling dependencies (SM)
+        run: pip install -r _siblings/signal-monitor/requirements.txt
+
+      - name: Install sibling dependencies (MPA)
+        run: pip install -r _siblings/meeting-prep-agent/requirements.txt
+
+      - name: Run eval-watch
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          ARA_REPO_PATH: ${{ github.workspace }}/_siblings/account-research-agent
+          SM_REPO_PATH: ${{ github.workspace }}/_siblings/signal-monitor
+          MPA_REPO_PATH: ${{ github.workspace }}/_siblings/meeting-prep-agent
+        run: python run.py --triggered-by ci
+
+      - name: Commit STATUS.md
+        run: |
+          git config user.name "eval-watch-bot"
+          git config user.email "eval-watch-bot@users.noreply.github.com"
+          git add STATUS.md reports/
+          if git diff --cached --quiet; then
+            echo "No status changes to commit"
+            exit 0
+          fi
+          run_id=$(ls -1 reports/ | tail -1 | sed 's/\.md$//')
+          git commit -m "eval-watch: status ${run_id}"
+          git push

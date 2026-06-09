@@ -27,7 +27,7 @@ from dotenv import load_dotenv
 PROJECT_DIR = Path(__file__).parent
 load_dotenv(PROJECT_DIR / ".env")
 
-from core import runner, storage  # noqa: E402
+from core import report, runner, storage  # noqa: E402
 
 
 def load_config() -> dict:
@@ -129,9 +129,23 @@ def main() -> int:
 
     runner.print_summary(record)
 
-    # Auto-prune old runs (baseline protected)
+    # Generate STATUS.md + archive snapshot
     conn = storage.connect(db_path)
     try:
+        status_text = report.render(
+            record, conn,
+            cost_trend_window=config.get("histograms", {}).get("window", 6),
+        )
+        status_path = PROJECT_DIR / config["report"]["output_path"]
+        report.write_status_md(status_text, status_path)
+        archive_dir = PROJECT_DIR / config["report"]["archive_dir"]
+        archive_path = report.write_archive_copy(status_text, archive_dir, record.run_id)
+        print(
+            f"[eval-watch] wrote {status_path.name} + {archive_path.relative_to(PROJECT_DIR)}",
+            file=sys.stderr,
+        )
+
+        # Auto-prune old runs (baseline protected)
         retain = config["storage"]["retain_runs"]
         deleted = storage.prune_old_runs(conn, retain)
         if deleted:
