@@ -1,0 +1,20 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+
+# Runtime state — gitignored, but the LATEST report is committed back by CI
+.tmp/
+*.sqlite
+*.sqlite-journal
+
+# Sibling repos when checked out locally for testing (CI uses actions/checkout)
+_siblings/
+
+# But DO commit:
+#   STATUS.md          — the latest report (root-level, written by CI)
+#   reports/           — historical snapshots (root/reports/)
+#   .github/workflows/ — CI configuration

@@ -1,0 +1,76 @@
+# eval-watch configuration.
+# All architectural constants live here. Edit with intent.
+
+# ─── Schema versioning ─────────────────────────────────────
+schema_version: "1.0"
+
+# ─── Sibling composition ──────────────────────────────────
+# Paths come from env (ARA_REPO_PATH, SM_REPO_PATH, MPA_REPO_PATH).
+# See .env.example. Each sibling has its own adapter in adapters/.
+siblings:
+  ara:
+    enabled: true
+    timeout_seconds: 1800        # 8-golden ARA eval ≈ 5-10 min; cushion to 30
+    cost_budget_usd: 5.0         # hard cap; raises if ARA eval exceeds this
+    # ARA's eval_runner.py iterates over goldens in evals/golden_accounts.jsonl.
+    # eval-watch invokes with --domain flags to subset to the 8 golden picks
+    # below (preserves diagnostic coverage at ~60% cost reduction).
+    golden_subset:
+      - retool.com       # clean buyer-fit
+      - stripe.com       # clean buyer-fit at scale
+      - vercel.com       # disqualifier override (the architectural differentiator)
+      - anthropic.com    # disqualifier honored (non-buyer)
+      - clay.com         # peer-vendor edge case
+      - apollo.io        # peer-vendor edge case
+      - deloitte.com     # hard disqualifier (consultancy)
+      - mckinsey.com     # hard disqualifier (consultancy)
+  sm:
+    enabled: true
+    timeout_seconds: 120         # SM's offline replay is ~60ms; cushion generous
+    cost_budget_usd: 0.10        # offline pytest = $0; budget is paranoia
+  mpa:
+    enabled: true
+    timeout_seconds: 180         # MPA's 22 tier-1 goldens ~180ms; cushion generous
+    cost_budget_usd: 0.10        # offline pytest = $0; budget is paranoia
+
+# ─── Storage ──────────────────────────────────────────────
+storage:
+  sqlite_path: .tmp/eval-watch.sqlite
+  # Older runs retained for histogram rendering. Beyond N runs, oldest are
+  # pruned (but kept in reports/ archive).
+  retain_runs: 24
+
+# ─── Baseline ─────────────────────────────────────────────
+# The baseline run_id is what regression-gate comparisons are made against.
+# Set via `python run.py --set-baseline` after a clean reference run.
+baseline:
+  # Initially unset — first run becomes the baseline candidate; user
+  # confirms via --set-baseline before regression-gating is "on."
+  run_id: null
+
+# ─── Regression gate ──────────────────────────────────────
+regression:
+  # Any golden that was previously passing but now fails = red.
+  enabled: true
+  # Allow this many goldens to flip pass→fail before flagging the run as red.
+  # 0 = strict; useful for trilogy where each golden matters.
+  failure_threshold: 0
+
+# ─── Histograms / drift ───────────────────────────────────
+histograms:
+  # Render unicode sparkline for the last N runs of these dimensions.
+  enabled: true
+  window: 6                      # render last 6 runs (~6 months at monthly cron)
+  # Per-dimension drift sensitivity. Flag a drift candidate when median has
+  # moved >X% from baseline.
+  drift_threshold_pct: 5
+
+# ─── Report ───────────────────────────────────────────────
+report:
+  output_path: STATUS.md         # committed back to repo by CI
+  archive_dir: reports           # historical snapshots
+  include_raw_outputs: false     # raw outputs are in SQLite; toggle for debugging
+
+# ─── Logging ──────────────────────────────────────────────
+logging:
+  runs_dir: .tmp/runs            # per-run timestamped audit dumps

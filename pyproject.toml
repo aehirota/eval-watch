@@ -1,0 +1,24 @@
+[project]
+name = "eval-watch"
+version = "0.1.0"
+description = "Discipline layer over the pre-outbound stack trilogy. Wraps existing sibling evals via subprocess adapters; tracks regression + drift; commits STATUS.md monthly via GitHub Actions."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Anderson Hirota" }]
+keywords = ["eval", "langgraph", "agentic", "gtm", "discipline", "ci", "monitoring"]
+
+dependencies = [
+    "pydantic==2.10.4",
+    "python-dotenv==1.0.1",
+    "pyyaml==6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,89 @@
+# Known issues — eval-watch
+
+Honest disclosure. V1 scope was deliberately cut; this file names what's
+deferred and why. Same pattern as the trilogy's KNOWN_ISSUES files.
+
+## V1 status: in development
+
+The scaffold is structurally complete. Day 2 and Day 3 work fills in the
+report generator, regression gate, histograms, GH Actions workflow, and
+docs. `v1.0` ships only when the five gates pass — see [CLAUDE.md](CLAUDE.md).
+
+## Live ARA cost is the design
+
+ARA's existing `evals/eval_runner.py` makes real LLM calls (~$0.25-0.40 per
+account); the 8-golden subset costs ~$2-3 per eval-watch run. At monthly
+cadence, ~$30/year total operational cost.
+
+This is **not** a bug to fix in V1 — it's how ARA's eval discipline currently
+works. To get to $0 operational cost requires building an offline ARA fixture
+suite (deferred to V1.1; ~1 day of work + ongoing fixture maintenance).
+
+## Deferred to V1.1
+
+- **ARA offline fixture build.** Bring eval-watch's per-run cost to $0 by
+  building offline goldens for ARA the same way SM and MPA have. Requires
+  fixturing ARA's scraped pages + web-search results + LLM completions.
+  Worth ~1 day of work; gives infinite-cadence eval-watch.
+- **Live re-evaluation against fresh real-world targets.** Currently
+  eval-watch re-runs the same goldens against current models. A different
+  drift class is "the world changed" — Vercel's COO leaves, retool's
+  hiring posture changes. V1.1 could add a "live drift" mode that
+  re-fetches signals for each golden and compares to the brief's evidence
+  trail. Different architectural problem (no goldens to compare against).
+- **Cross-version model drift.** Run the same goldens against Sonnet 4.6
+  AND Sonnet 4.7 in parallel; flag any score deltas. Requires running each
+  golden twice; doubles run cost. Defer to next Anthropic bump.
+
+## Deferred to V1.2
+
+- **Web dashboard UI.** V1 ships markdown. A web dashboard at
+  `eval-watch.gtmsystemslab.com` (Astro on Cloudflare Pages) would render
+  the history more richly. Worth it if portfolio narrative needs it.
+- **Email digest via Resend.** V1 distribution is `STATUS.md` only. Email
+  was explicitly skipped because the audience is the hiring manager
+  reading the repo, not Anderson reading his inbox. V1.2 could add it if
+  the discipline value emerges from a notification surface.
+
+## Deferred indefinitely
+
+- **LLM-as-judge meta-evaluation** (eval level E). The existing critic
+  dimensions in ARA/SM/MPA already do LLM-judged evaluation at the leaf
+  level. Adding another LLM judge above that is judging-judging-judging.
+  Architectural over-engineering.
+
+## Honest curation disclosures
+
+### 8-golden ARA subset trades coverage for cost
+
+The full 20-golden ARA eval would catch more drift but cost ~$5-8/run. The
+8-golden subset preserves the four architecturally-meaningful classes
+(buyer-fit, override, peer-vendor, hard-disqualifier) at ~60% lower cost.
+The 12 dropped goldens (growth-stage marketplace, early-stage SaaS,
+enterprise-incumbent classes) are diagnostically less central. If
+eval-watch reports a regression on one of the 8, you should still run
+ARA's full eval locally as a follow-up.
+
+### Adapter pattern over upstream `--eval-json` PRs
+
+The cleaner architectural move would have been to add a stable
+`--eval-json` flag to each sibling's eval entry (the same pattern as the
+`--json` flag MPA composition uses). eval-watch consumes JSON,
+sibling-side change owns the contract.
+
+The adapter pattern is the pragmatic V1 compromise: no sibling-side PRs
+needed (preserves the 3-day budget), eval-watch owns the heterogeneity
+in three small adapter files. The trade-off: adapter brittleness if a
+sibling's eval output format ever drifts. Mitigation: adapters are small
+(~100 lines each); fixing one is a 30-minute task. V1.1 could upgrade
+to `--eval-json` if drift becomes a real cost.
+
+### eval-watch's CI itself is not eval'd
+
+There's a meta-question that eval-watch can't answer: how do you know
+eval-watch is right? The honest answer is: you don't, not via more
+automation. eval-watch's correctness is verified by code review +
+end-to-end smoke testing + the fact that the same regression gate
+catches synthetic failures. Adding "eval-watch evals" would be
+architecturally circular — at some point the trust has to land somewhere
+deterministic. eval-watch is that landing point.
