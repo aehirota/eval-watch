@@ -70,6 +70,12 @@ jobs:
         run: pip install -r _siblings/meeting-prep-agent/requirements.txt
 
       - name: Run eval-watch
+        # `continue-on-error: true` is intentional. eval-watch's run.py exits 1
+        # when any golden fails — that's the right behavior for one-off CLI
+        # invocations. For the cron, we ALWAYS want to commit the STATUS.md
+        # so the regression gate becomes visible. The report content surfaces
+        # the failures; the workflow's job is to publish, not to gate.
+        continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}

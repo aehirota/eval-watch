@@ -3,11 +3,37 @@
 Honest disclosure. V1 scope was deliberately cut; this file names what's
 deferred and why. Same pattern as the trilogy's KNOWN_ISSUES files.
 
-## V1 status: in development
+## V1 status: v1.0 shipped 2026-06-10
 
-The scaffold is structurally complete. Day 2 and Day 3 work fills in the
-report generator, regression gate, histograms, GH Actions workflow, and
-docs. `v1.0` ships only when the five gates pass — see [CLAUDE.md](CLAUDE.md).
+All five ship gates passed:
+1. ✓ Day 1 end-to-end smoke (SM 5/5 + MPA 22/22)
+2. ✓ Day 2 checkpoint criteria all green (STATUS.md renders cleanly across all sections)
+3. ✓ First live STATUS.md generated and committed (2026-06-09T23-04-31Z)
+4. ✓ README + KNOWN_ISSUES + docs/architecture.md + tool page live
+5. ✓ GH Actions workflow validated (`workflow_dispatch` from web UI)
+
+## First live run disclosure
+
+The inaugural live ARA run produced **4/8 goldens passing**. This is **not**
+an eval-watch bug — it's a faithful snapshot of the trilogy's current
+state. ARA's own
+[KNOWN_ISSUES.md](https://github.com/aehirota/account-research-agent/blob/main/KNOWN_ISSUES.md)
+documents a "vendor-vs-buyer mislabeling" issue across ~half of its
+"strong fit" goldens (Clay and Apollo were originally labeled buyers,
+but ARA correctly identifies them as GTM-tooling *vendors* who ship the
+products Anderson uses, not *buyers* of his GTM Engineering services).
+Eval-watch faithfully captures this state and reports it.
+
+The first published STATUS.md is **intentionally honest** rather than
+manufactured-clean. Same pattern as MPA's Vercel name-fidelity
+disclosure on v1.0 — surface the truth, document the trade-off,
+let the reader see how the architecture handles it.
+
+The baseline anchor is set to this 4/8 run. Future monthly cron runs
+will compare against it — any ARA golden that moves from passing to
+failing surfaces as a regression; any that moves from failing to passing
+surfaces as newly-fixed (informational). Pre-existing failures don't
+trigger the gate.
 
 ## Live ARA cost is the design
 

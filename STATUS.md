@@ -1,34 +1,46 @@
 # eval-watch status
 
-> **✓ All siblings green** · **$0.000** total · **1.4s** wall-clock
-> Last updated: 2026-06-09 23:01 UTC · Triggered by: `manual` · Run: `2026-06-09T23-01-56Z`
+> **✗ 1/1 siblings failing** · **$2.600** total · **601.7s** wall-clock
+> Last updated: 2026-06-09 23:04 UTC · Triggered by: `manual` · Run: `2026-06-09T23-04-31Z`
 
 ## Per-sibling
 
 | Sibling | Goldens | Cost | Wall-clock | Notes |
 |---|---|---|---|---|
-| **ARA** | _skipped_ | — | — | (disabled in this run) |
-| **SM** | 5/5 ✓ | $0 | 610ms | pytest evals/replay/ |
-| **MPA** | 22/22 ✓ | $0 | 800ms | pytest evals/ |
+| **ARA** | 4/8 ✗ | $2.600 | 10.0m | failing: `retool.com`, `anthropic.com`, `clay.com`, _and 1 more_ |
+| **SM** | _skipped_ | — | — | (disabled in this run) |
+| **MPA** | _skipped_ | — | — | (disabled in this run) |
 
 ## Regression gate
 
-Baseline: `2026-06-09T22-55-45Z`
+Baseline: `2026-06-09T23-04-31Z`
 
 ✓ No regressions vs baseline.
+
+_(4 golden(s) failing in both baseline and current — pre-existing, not regressions.)_
 
 ## Cost trend
 
 | Run | Cost | Status |
 |---|---|---|
-| `2026-06-09T23-01-56Z` | $0 | ✓ ← current |
+| `2026-06-09T23-04-31Z` | $2.600 | ✗ ← current |
+| `2026-06-09T23-01-56Z` | $0 | ✓ |
 | `2026-06-09T23-00-25Z` | $0 | ✓ |
 | `2026-06-09T22-55-45Z` | $0 | ✓ |
 | `2026-06-09T22-55-33Z` | $0 | ✓ |
 
-## Score histograms
+## Score histograms (last 6 runs, oldest → newest)
 
-_No per-dimension scores tracked yet — first run with full ARA telemetry will populate this section._
+### ARA
+
+| Dimension | Median trend | Current | Baseline | Drift |
+|---|---|---|---|---|
+| `critic_score` | `▅` | 4.50 | 4.50 | ↓0.0% |
+| `fit_score` | `▅` | 1.00 | 1.00 | ↓0.0% |
+| `gtm_maturity_confidence` | `▅` | 0.95 | 0.95 | ↓0.0% |
+| `icp_confidence` | `▅` | 0.95 | 0.95 | ↓0.0% |
+| `revops_maturity` | `▅` | 2.00 | 2.00 | ↓0.0% |
+
 
 ---
 
