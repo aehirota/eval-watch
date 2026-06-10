@@ -1,33 +1,25 @@
 # eval-watch status
 
-> **✗ 1/1 siblings failing** · **$2.600** total · **601.7s** wall-clock
-> Last updated: 2026-06-09 23:04 UTC · Triggered by: `manual` · Run: `2026-06-09T23-04-31Z`
+> **✗ 3/3 siblings failing** · **$2.600** total · **496.9s** wall-clock
+> Last updated: 2026-06-10 01:55 UTC · Triggered by: `ci` · Run: `2026-06-10T01-55-45Z`
 
 ## Per-sibling
 
 | Sibling | Goldens | Cost | Wall-clock | Notes |
 |---|---|---|---|---|
-| **ARA** | 4/8 ✗ | $2.600 | 10.0m | failing: `retool.com`, `anthropic.com`, `clay.com`, _and 1 more_ |
-| **SM** | _skipped_ | — | — | (disabled in this run) |
-| **MPA** | _skipped_ | — | — | (disabled in this run) |
+| **ARA** | 4/8 ✗ | $2.600 | 8.3m | failing: `vercel.com`, `anthropic.com`, `clay.com`, _and 1 more_ |
+| **SM** | 0/0 ✗ | $0 | 0ms | **ADAPTER ERROR:** `ParseError: no element found: line 1, column 0` |
+| **MPA** | 0/0 ✗ | $0 | 0ms | **ADAPTER ERROR:** `ParseError: no element found: line 1, column 0` |
 
 ## Regression gate
 
-Baseline: `2026-06-09T23-04-31Z`
-
-✓ No regressions vs baseline.
-
-_(4 golden(s) failing in both baseline and current — pre-existing, not regressions.)_
+_No baseline anchored. Set via `python run.py --set-baseline RUN_ID` after a clean reference run to enable the regression gate._
 
 ## Cost trend
 
 | Run | Cost | Status |
 |---|---|---|
-| `2026-06-09T23-04-31Z` | $2.600 | ✗ ← current |
-| `2026-06-09T23-01-56Z` | $0 | ✓ |
-| `2026-06-09T23-00-25Z` | $0 | ✓ |
-| `2026-06-09T22-55-45Z` | $0 | ✓ |
-| `2026-06-09T22-55-33Z` | $0 | ✓ |
+| `2026-06-10T01-55-45Z` | $2.600 | ✗ ← current |
 
 ## Score histograms (last 6 runs, oldest → newest)
 
@@ -35,11 +27,11 @@ _(4 golden(s) failing in both baseline and current — pre-existing, not regress
 
 | Dimension | Median trend | Current | Baseline | Drift |
 |---|---|---|---|---|
-| `critic_score` | `▅` | 4.50 | 4.50 | ↓0.0% |
-| `fit_score` | `▅` | 1.00 | 1.00 | ↓0.0% |
-| `gtm_maturity_confidence` | `▅` | 0.95 | 0.95 | ↓0.0% |
-| `icp_confidence` | `▅` | 0.95 | 0.95 | ↓0.0% |
-| `revops_maturity` | `▅` | 2.00 | 2.00 | ↓0.0% |
+| `critic_score` | `▅` | 4.20 | — | — |
+| `fit_score` | `▅` | 0.00 | — | — |
+| `gtm_maturity_confidence` | `▅` | 0.95 | — | — |
+| `icp_confidence` | `▅` | 0.95 | — | — |
+| `revops_maturity` | `▅` | 2.00 | — | — |
 
 
 ---
