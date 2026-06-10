@@ -95,6 +95,13 @@ def run(*, run_id: str, sibling_config: dict, run_timeout_seconds: int) -> EvalR
         "-q",
     ]
 
+    # Set PYTHONPATH to sibling root so pytest can import sibling modules.
+    # CI's main Python doesn't have SM installed as a package — relying on
+    # SM's pyproject.toml.tool.pytest.pythonpath alone is fragile. Belt-and-
+    # suspenders fix.
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(sm_path)
+
     print(f"[adapter:sm] running pytest evals/replay/", file=sys.stderr)
     try:
         result = subprocess.run(
@@ -104,6 +111,7 @@ def run(*, run_id: str, sibling_config: dict, run_timeout_seconds: int) -> EvalR
             text=True,
             timeout=run_timeout_seconds,
             check=False,
+            env=env,
         )
         stdout, stderr = result.stdout, result.stderr
     except subprocess.TimeoutExpired:

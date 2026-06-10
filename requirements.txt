@@ -1,3 +1,10 @@
 pydantic==2.10.4
 python-dotenv==1.0.1
 pyyaml==6.0.2
+
+# pytest is a runtime dependency, not just dev — SM and MPA adapters invoke
+# `python -m pytest` via subprocess. CI installs eval-watch's requirements but
+# not each sibling's [dev] extras, so without this the SM + MPA adapters fail
+# with ModuleNotFoundError. Discovered in the first cron run (V1.0); fixed
+# in V1.0.1.
+pytest==8.3.4

@@ -86,6 +86,13 @@ def run(*, run_id: str, sibling_config: dict, run_timeout_seconds: int) -> EvalR
         "-q",
     ]
 
+    # Set PYTHONPATH to sibling root so pytest can import sibling modules.
+    # See sm.py adapter for the rationale. CI's main Python doesn't have MPA
+    # installed as a package; belt-and-suspenders fix even when pyproject.toml
+    # has pythonpath = ["."] set.
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(mpa_path)
+
     print(f"[adapter:mpa] running pytest evals/", file=sys.stderr)
     try:
         result = subprocess.run(
@@ -95,6 +102,7 @@ def run(*, run_id: str, sibling_config: dict, run_timeout_seconds: int) -> EvalR
             text=True,
             timeout=run_timeout_seconds,
             check=False,
+            env=env,
         )
         stdout, stderr = result.stdout, result.stderr
     except subprocess.TimeoutExpired:

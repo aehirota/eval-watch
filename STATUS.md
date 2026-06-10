@@ -1,15 +1,15 @@
 # eval-watch status
 
-> **✗ 1/1 siblings failing** · **$2.600** total · **601.7s** wall-clock
-> Last updated: 2026-06-09 23:04 UTC · Triggered by: `manual` · Run: `2026-06-09T23-04-31Z`
+> **✓ All siblings green** · **$0.000** total · **0.8s** wall-clock
+> Last updated: 2026-06-10 02:10 UTC · Triggered by: `manual` · Run: `2026-06-10T02-10-44Z`
 
 ## Per-sibling
 
 | Sibling | Goldens | Cost | Wall-clock | Notes |
 |---|---|---|---|---|
-| **ARA** | 4/8 ✗ | $2.600 | 10.0m | failing: `retool.com`, `anthropic.com`, `clay.com`, _and 1 more_ |
+| **ARA** | _skipped_ | — | — | (disabled in this run) |
 | **SM** | _skipped_ | — | — | (disabled in this run) |
-| **MPA** | _skipped_ | — | — | (disabled in this run) |
+| **MPA** | 22/22 ✓ | $0 | 820ms | pytest evals/ |
 
 ## Regression gate
 
@@ -17,17 +17,16 @@ Baseline: `2026-06-09T23-04-31Z`
 
 ✓ No regressions vs baseline.
 
-_(4 golden(s) failing in both baseline and current — pre-existing, not regressions.)_
-
 ## Cost trend
 
 | Run | Cost | Status |
 |---|---|---|
-| `2026-06-09T23-04-31Z` | $2.600 | ✗ ← current |
+| `2026-06-10T02-10-44Z` | $0 | ✓ ← current |
+| `2026-06-10T02-10-43Z` | $0 | ✓ |
+| `2026-06-09T23-04-31Z` | $2.600 | ✗ |
 | `2026-06-09T23-01-56Z` | $0 | ✓ |
 | `2026-06-09T23-00-25Z` | $0 | ✓ |
 | `2026-06-09T22-55-45Z` | $0 | ✓ |
-| `2026-06-09T22-55-33Z` | $0 | ✓ |
 
 ## Score histograms (last 6 runs, oldest → newest)
 
