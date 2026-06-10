@@ -1,12 +1,18 @@
 # eval-watch status
 
+<<<<<<< HEAD
 > **✗ 3/3 siblings failing** · **$2.600** total · **496.9s** wall-clock
 > Last updated: 2026-06-10 01:55 UTC · Triggered by: `ci` · Run: `2026-06-10T01-55-45Z`
+=======
+> **✓ All siblings green** · **$0.000** total · **0.8s** wall-clock
+> Last updated: 2026-06-10 02:10 UTC · Triggered by: `manual` · Run: `2026-06-10T02-10-44Z`
+>>>>>>> 6f58a72 (v1.0.1: hotfix SM + MPA adapters failing in CI + Node 20 deprecation note)
 
 ## Per-sibling
 
 | Sibling | Goldens | Cost | Wall-clock | Notes |
 |---|---|---|---|---|
+<<<<<<< HEAD
 | **ARA** | 4/8 ✗ | $2.600 | 8.3m | failing: `vercel.com`, `anthropic.com`, `clay.com`, _and 1 more_ |
 | **SM** | 0/0 ✗ | $0 | 0ms | **ADAPTER ERROR:** `ParseError: no element found: line 1, column 0` |
 | **MPA** | 0/0 ✗ | $0 | 0ms | **ADAPTER ERROR:** `ParseError: no element found: line 1, column 0` |
@@ -14,12 +20,32 @@
 ## Regression gate
 
 _No baseline anchored. Set via `python run.py --set-baseline RUN_ID` after a clean reference run to enable the regression gate._
+=======
+| **ARA** | _skipped_ | — | — | (disabled in this run) |
+| **SM** | _skipped_ | — | — | (disabled in this run) |
+| **MPA** | 22/22 ✓ | $0 | 820ms | pytest evals/ |
+
+## Regression gate
+
+Baseline: `2026-06-09T23-04-31Z`
+
+✓ No regressions vs baseline.
+>>>>>>> 6f58a72 (v1.0.1: hotfix SM + MPA adapters failing in CI + Node 20 deprecation note)
 
 ## Cost trend
 
 | Run | Cost | Status |
 |---|---|---|
+<<<<<<< HEAD
 | `2026-06-10T01-55-45Z` | $2.600 | ✗ ← current |
+=======
+| `2026-06-10T02-10-44Z` | $0 | ✓ ← current |
+| `2026-06-10T02-10-43Z` | $0 | ✓ |
+| `2026-06-09T23-04-31Z` | $2.600 | ✗ |
+| `2026-06-09T23-01-56Z` | $0 | ✓ |
+| `2026-06-09T23-00-25Z` | $0 | ✓ |
+| `2026-06-09T22-55-45Z` | $0 | ✓ |
+>>>>>>> 6f58a72 (v1.0.1: hotfix SM + MPA adapters failing in CI + Node 20 deprecation note)
 
 ## Score histograms (last 6 runs, oldest → newest)
 

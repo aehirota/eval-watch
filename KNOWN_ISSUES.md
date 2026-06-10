@@ -3,7 +3,55 @@
 Honest disclosure. V1 scope was deliberately cut; this file names what's
 deferred and why. Same pattern as the trilogy's KNOWN_ISSUES files.
 
-## V1 status: v1.0 shipped 2026-06-10
+## V1.0.1 hotfix — SM + MPA adapters failed on first cron run
+
+The first auto-cron run on 2026-06-10 surfaced two issues that didn't
+show up in the local smoke testing:
+
+1. **`pytest` was missing from CI's Python environment.** eval-watch's
+   `requirements.txt` originally only listed Pydantic + PyYAML + dotenv,
+   and pytest was scoped to `[project.optional-dependencies.dev]`. CI
+   ran `pip install -r requirements.txt` (no `[dev]` extras), so the
+   SM + MPA adapters' `python -m pytest` subprocess invocations failed
+   with `ModuleNotFoundError`. The adapters then tried to parse an
+   empty JUnit XML file and raised `ParseError`.
+2. **PYTHONPATH wasn't set when invoking sibling pytest.** Locally,
+   each sibling's `.venv` is editable-installed so imports resolve. In
+   CI's fresh checkout, the sibling repos are pulled via
+   `actions/checkout` and aren't installed as packages — pytest's
+   collection step fails because test files can't import sibling
+   modules (`from state import ...` etc.).
+
+**V1.0.1 fixes:**
+- Promoted `pytest>=8.0` from `[dev]` to a top-level runtime dependency
+  in `requirements.txt`. pytest is genuinely a runtime concern for
+  eval-watch — adapters invoke it via subprocess.
+- SM + MPA adapters now explicitly set `PYTHONPATH=<sibling_repo_path>`
+  in the subprocess env. Belt-and-suspenders fix even when the sibling
+  has `pythonpath = ["."]` in its own `pyproject.toml`.
+
+The local smoke test path didn't catch this because Anderson's local
+sibling checkouts have `.venv` with editable installs. CI's checkouts
+are fresh.
+
+## V1.1 housekeeping
+
+- **GitHub Actions Node.js 20 deprecation.** The workflow uses
+  `actions/checkout@v4` and `actions/setup-python@v5`, both of which
+  run on Node.js 20. GitHub flips the default to Node.js 24 on
+  2026-06-16 and removes Node.js 20 from runners on 2026-09-16. Before
+  the September deadline, bump the action version pins to whatever
+  supports Node.js 24 by then. Non-blocking for V1.0; surfaces as a
+  warning in the GH Actions logs.
+- **CI SQLite resets every run.** GitHub Actions checks out a fresh
+  workspace each time, so the SQLite history doesn't persist across
+  cron runs. Historical reports live in `reports/<run_id>.md` (which
+  IS committed back to the repo). V1.1 should rehydrate SQLite from
+  the `reports/` archive at the start of each CI run so the regression
+  gate + histograms work with full history. For V1.0, the per-run
+  STATUS.md is still a complete snapshot.
+
+## V1 status: v1.0 shipped 2026-06-10 (v1.0.1 hotfix same day)
 
 All five ship gates passed:
 1. ✓ Day 1 end-to-end smoke (SM 5/5 + MPA 22/22)
