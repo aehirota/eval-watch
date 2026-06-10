@@ -3,6 +3,22 @@
 Honest disclosure. V1 scope was deliberately cut; this file names what's
 deferred and why. Same pattern as the trilogy's KNOWN_ISSUES files.
 
+## V1.0.2 hotfix — bot push race condition
+
+The first hotfix verification surfaced a related issue: the workflow's
+"Commit STATUS.md" step pushes to `main`, but the run takes ~9 minutes.
+If `main` moves during the run (e.g., a developer hotfix lands while
+the cron is mid-execution), the bot's push fails with `non-fast-forward`.
+
+The original V1.0.1 hotfix push collided with the cron run that was
+verifying it — CI was running against the pre-hotfix SHA, and the
+hotfix push landed on `main` mid-run.
+
+**V1.0.2 fix:** added `git pull --rebase origin main` before the bot's
+push in `.github/workflows/eval-watch.yml`. Rebasing handles the
+concurrent-write case transparently — the bot's commit lands on top of
+whatever has moved on main, push goes through.
+
 ## V1.0.1 hotfix — SM + MPA adapters failed on first cron run
 
 The first auto-cron run on 2026-06-10 surfaced two issues that didn't

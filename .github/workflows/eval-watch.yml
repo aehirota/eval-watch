@@ -95,4 +95,10 @@ jobs:
           fi
           run_id=$(ls -1 reports/ | tail -1 | sed 's/\.md$//')
           git commit -m "eval-watch: status ${run_id}"
+          # Rebase on top of any concurrent commits to main. The workflow takes
+          # ~9 minutes; if Anderson (or another bot) pushes to main during the
+          # run, our push fails with non-fast-forward. Rebasing handles the
+          # race transparently. Discovered on the first hotfix attempt — the
+          # CI was mid-run when a local hotfix push landed on main.
+          git pull --rebase origin main
           git push
