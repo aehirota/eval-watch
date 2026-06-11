@@ -2,7 +2,7 @@
 
 ## What this is
 
-The **discipline layer** over the pre-outbound stack trilogy. A standalone Python package that wraps each sibling's existing eval entry via subprocess, tracks regression and drift over time in SQLite, and commits a `STATUS.md` report back to the repo on a monthly GitHub Actions cron.
+The **discipline layer** over the agent stack (originally the pre-outbound trilogy; V1.1 added a fourth sibling). A standalone Python package that wraps each sibling's existing eval entry via subprocess, tracks regression and drift over time in SQLite, and commits a `STATUS.md` report back to the repo on a monthly GitHub Actions cron.
 
 Repo #12 in Anderson's portfolio. Answers the "how do you know your agent is right?" interview question that ~85% of GTM Engineer JDs ask and almost no candidate has a concrete answer to.
 
@@ -62,6 +62,7 @@ adapters/
   ara.py               invokes ARA's evals/eval_runner.py with --domain subset
   sm.py                invokes pytest evals/replay/ --junit-xml
   mpa.py               invokes pytest evals/ --junit-xml
+  occ.py               invokes OCC's evals/eval_runner.py (4 governance goldens)
 .github/
   workflows/
     eval-watch.yml     monthly cron + workflow_dispatch; commits STATUS.md back
@@ -75,9 +76,18 @@ data/
 STATUS.md              latest report, committed back by CI
 ```
 
+## V1.1 (2026-06-11) — fourth sibling: OCC
+
+[outbound-campaign-crew](https://github.com/aehirota/outbound-campaign-crew) (CrewAI) joined as the fourth sibling — the "fourth sibling emerges" trigger from the V1 scope note below. Changes:
+
+- `adapters/occ.py` — single invocation of OCC's `evals/eval_runner.py` (4 governance goldens: 2 refusals $0, 2 live sequences ~$0.15 each); parses `== <domain> (expect <type>)` stdout blocks for per-golden pass/fail; tracks `revisions_used` as the drift dimension (rising median = copywriter failing critique more often)
+- Sibling iteration centralized into `state.SIBLINGS` — previously hardcoded `("ara", "sm", "mpa")` tuples in 8 call sites; a fifth sibling is now: extend `SiblingId` + `SIBLINGS`, add adapter, add config block, register in `SEQUENCE`, add workflow checkout/install/env
+- First non-LangGraph sibling — confirms the adapter contract (subprocess-runnable eval, non-zero exit on failure) is framework-agnostic
+- Per-run cost ~$2.50 → ~$2.80; sequence order: ara, occ, sm, mpa (cost-descending)
+
 ## What this is NOT
 
-- Not a general eval framework. The adapters are hardcoded for ARA/SM/MPA. V1.1+ could generalize if a fourth sibling emerges.
+- Not a general eval framework. The adapters are hardcoded for ARA/SM/MPA/OCC, though `state.SIBLINGS` centralization (V1.1) made adding a sibling mechanical.
 - Not coupled to ARA/SM/MPA via Python imports. The three repos stay independent; eval-watch invokes their CLIs.
 - Not multi-tenant. V1 is single-user, runs against Anderson's trilogy.
 - Not a dashboard UI. V1 ships markdown; a web dashboard is V1.2+ if portfolio narrative needs it.
@@ -96,5 +106,6 @@ STATUS.md              latest report, committed back by CI
 - [account-research-agent](https://github.com/aehirota/account-research-agent) — `evals/eval_runner.py` is what eval-watch's ARA adapter invokes
 - [signal-monitor](https://github.com/aehirota/signal-monitor) — `evals/replay/` is what eval-watch's SM adapter invokes via pytest
 - [meeting-prep-agent](https://github.com/aehirota/meeting-prep-agent) — `evals/` is what eval-watch's MPA adapter invokes via pytest
+- [outbound-campaign-crew](https://github.com/aehirota/outbound-campaign-crew) — `evals/eval_runner.py` is what eval-watch's OCC adapter invokes (V1.1)
 - [docs/architecture.md](docs/architecture.md) — full state machine walkthrough
 - [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — honest curation disclosure (V1 limits, deferred features)

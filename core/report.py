@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Optional
 
 from core import histogram, regression
-from state import RunRecord
+from state import SIBLINGS, RunRecord
 
 
 def render(
@@ -76,7 +76,7 @@ def _render_per_sibling(run: RunRecord) -> str:
         "| Sibling | Goldens | Cost | Wall-clock | Notes |",
         "|---|---|---|---|---|",
     ]
-    for sibling in ("ara", "sm", "mpa"):
+    for sibling in SIBLINGS:
         result = run.results.get(sibling)
         if result is None:
             lines.append(

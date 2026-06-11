@@ -59,6 +59,12 @@ jobs:
           repository: aehirota/meeting-prep-agent
           path: _siblings/meeting-prep-agent
 
+      - name: Checkout outbound-campaign-crew
+        uses: actions/checkout@v4
+        with:
+          repository: aehirota/outbound-campaign-crew
+          path: _siblings/outbound-campaign-crew
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -76,6 +82,9 @@ jobs:
       - name: Install sibling dependencies (MPA)
         run: pip install -r _siblings/meeting-prep-agent/requirements.txt
 
+      - name: Install sibling dependencies (OCC)
+        run: pip install -r _siblings/outbound-campaign-crew/requirements.txt
+
       - name: Run eval-watch
         # `continue-on-error: true` is intentional. eval-watch's run.py exits 1
         # when any golden fails — that's the right behavior for one-off CLI
@@ -89,6 +98,7 @@ jobs:
           ARA_REPO_PATH: ${{ github.workspace }}/_siblings/account-research-agent
           SM_REPO_PATH: ${{ github.workspace }}/_siblings/signal-monitor
           MPA_REPO_PATH: ${{ github.workspace }}/_siblings/meeting-prep-agent
+          OCC_REPO_PATH: ${{ github.workspace }}/_siblings/outbound-campaign-crew
         run: python run.py --triggered-by ci
 
       - name: Commit STATUS.md

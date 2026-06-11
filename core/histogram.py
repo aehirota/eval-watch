@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from core import storage
-from state import EvalResult, SiblingId
+from state import SIBLINGS, EvalResult, SiblingId
 
 
 # Eight blocks for normalized value (0-7 index). Lowest → smallest block.
@@ -79,7 +79,7 @@ def compute_trends(
         if baseline_run:
             baseline_result_by_sibling = baseline_run.results
 
-    for sibling in ("ara", "sm", "mpa"):
+    for sibling in SIBLINGS:
         results = storage.load_results_for_sibling(conn, sibling, limit=window)  # type: ignore[arg-type]
         if not results:
             out[sibling] = []  # type: ignore[index]
@@ -158,7 +158,7 @@ def render_histograms_section(
 
     drift_candidates: list[DimensionTrend] = []
 
-    for sibling in ("ara", "sm", "mpa"):
+    for sibling in SIBLINGS:
         trends = trends_by_sibling.get(sibling, [])  # type: ignore[arg-type]
         if not trends:
             continue

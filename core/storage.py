@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from state import Baseline, EvalResult, RunRecord, SCHEMA_VERSION, SiblingId
+from state import SIBLINGS, Baseline, EvalResult, RunRecord, SCHEMA_VERSION, SiblingId
 
 
 SCHEMA = """
@@ -185,7 +185,7 @@ def load_run(conn: sqlite3.Connection, run_id: str) -> Optional[RunRecord]:
         total_wall_clock_seconds=total_wall_clock_seconds,
         all_passed=bool(all_passed),
     )
-    for sibling in ("ara", "sm", "mpa"):
+    for sibling in SIBLINGS:
         result = load_result(conn, rid, sibling)  # type: ignore[arg-type]
         if result is not None:
             record.results[sibling] = result  # type: ignore[index]

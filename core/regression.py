@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from core import storage
-from state import EvalResult, RunRecord, SiblingId
+from state import SIBLINGS, EvalResult, RunRecord, SiblingId
 
 
 @dataclass
@@ -81,7 +81,7 @@ def compute(
     newly_fixed: list[tuple[SiblingId, str]] = []
     still_failing: list[tuple[SiblingId, str]] = []
 
-    for sibling in ("ara", "sm", "mpa"):
+    for sibling in SIBLINGS:
         current_result: Optional[EvalResult] = current.results.get(sibling)
         baseline_result: Optional[EvalResult] = baseline_run.results.get(sibling)
         if current_result is None or baseline_result is None:

@@ -23,7 +23,12 @@ SCHEMA_VERSION = "1.0"
 # ─── Sibling identification ─────────────────────────────────
 
 
-SiblingId = Literal["ara", "sm", "mpa"]
+SiblingId = Literal["ara", "sm", "mpa", "occ"]
+
+# Single source of truth for iteration order (display + storage + diffs).
+# Adding a sibling: extend the Literal above, append here, add an adapter,
+# add a config block, and register in core/runner.py SEQUENCE.
+SIBLINGS: tuple[SiblingId, ...] = ("ara", "sm", "mpa", "occ")
 
 
 # ─── Per-sibling eval result (one record per sibling per run) ──

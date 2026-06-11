@@ -32,6 +32,11 @@ siblings:
     enabled: true
     timeout_seconds: 180         # MPA's 22 tier-1 goldens ~180ms; cushion generous
     cost_budget_usd: 0.10        # offline pytest = $0; budget is paranoia
+  occ:
+    enabled: true
+    timeout_seconds: 900         # 2 refusal goldens are instant; 2 generation
+                                 # goldens run a 3-agent CrewAI crew each (~2-4 min)
+    cost_budget_usd: 1.0         # ~$0.30/run measured (2 sequences × ~$0.15)
 
 # ─── Storage ──────────────────────────────────────────────
 storage:

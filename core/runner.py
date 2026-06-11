@@ -19,14 +19,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from adapters import ara, mpa, sm
+from adapters import ara, mpa, occ, sm
 from core import storage
-from state import EvalResult, RunRecord, SiblingId
+from state import SIBLINGS, EvalResult, RunRecord, SiblingId
 
 
-# Sequential order — ARA first, SM/MPA after (lowest cost last by design)
+# Sequential order — ARA first (most expensive), OCC second (~$0.30/run,
+# the only other sibling making live LLM calls), then the $0 pytest pair.
 SEQUENCE: list[tuple[SiblingId, object]] = [
     ("ara", ara),
+    ("occ", occ),
     ("sm", sm),
     ("mpa", mpa),
 ]
@@ -111,7 +113,7 @@ def run_all(
 
 def print_summary(record: RunRecord) -> None:
     print(f"\n=== Run {record.run_id} ({record.triggered_by})")
-    for sibling in ("ara", "sm", "mpa"):
+    for sibling in SIBLINGS:
         r = record.results.get(sibling)
         if r is None:
             print(f"  {sibling.upper():4s}: skipped")

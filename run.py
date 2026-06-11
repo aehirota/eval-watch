@@ -28,6 +28,7 @@ PROJECT_DIR = Path(__file__).parent
 load_dotenv(PROJECT_DIR / ".env")
 
 from core import report, runner, storage  # noqa: E402
+from state import SIBLINGS  # noqa: E402
 
 
 def load_config() -> dict:
@@ -38,7 +39,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="eval-watch CLI")
     parser.add_argument(
         "--sibling",
-        choices=["ara", "sm", "mpa"],
+        choices=list(SIBLINGS),
         help="Run only this one sibling (default: all enabled)",
     )
     parser.add_argument(
@@ -117,7 +118,7 @@ def main() -> int:
     # ── Default: run the pipeline ─────────────────────────────
     if args.sibling:
         # Disable all siblings except the target
-        for sib in ("ara", "sm", "mpa"):
+        for sib in SIBLINGS:
             config["siblings"][sib]["enabled"] = (sib == args.sibling)
         print(f"[eval-watch] single-sibling mode: {args.sibling}", file=sys.stderr)
 
