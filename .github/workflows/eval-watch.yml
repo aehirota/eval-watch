@@ -36,6 +36,10 @@ jobs:
   evaluate:
     runs-on: ubuntu-latest
     timeout-minutes: 60   # ARA's 8-golden eval can take ~15-25 minutes; cushion
+    env:
+      # GitHub forces Node 24 for JS actions starting 2026-06-16; opt in early
+      # so the July cron doesn't meet the migration unverified.
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
     steps:
       - name: Checkout eval-watch
