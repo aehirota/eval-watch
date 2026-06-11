@@ -10,6 +10,9 @@ venv/
 .tmp/
 *.sqlite
 *.sqlite-journal
+# Exception: the run-history DB is committed so CI inherits the baseline
+# anchor + history (regression gate + histograms need it across runs)
+!data/eval-watch.sqlite
 
 # Sibling repos when checked out locally for testing (CI uses actions/checkout)
 _siblings/

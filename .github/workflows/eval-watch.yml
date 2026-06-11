@@ -25,6 +25,13 @@ on:
 permissions:
   contents: write   # required to commit STATUS.md back to the repo
 
+# Serialize runs. Two overlapping runs both commit STATUS.md + the SQLite DB;
+# the second one's rebase would hit a content conflict and die mid-rebase.
+# Queue instead of cancel — a mid-flight run has ~$2-3 of ARA spend in it.
+concurrency:
+  group: eval-watch
+  cancel-in-progress: false
+
 jobs:
   evaluate:
     runs-on: ubuntu-latest
@@ -88,7 +95,10 @@ jobs:
         run: |
           git config user.name "eval-watch-bot"
           git config user.email "eval-watch-bot@users.noreply.github.com"
-          git add STATUS.md reports/
+          # data/eval-watch.sqlite carries the baseline anchor + run history
+          # across CI runs — without it the regression gate has nothing to
+          # compare against (fresh workspace every run).
+          git add STATUS.md reports/ data/eval-watch.sqlite
           if git diff --cached --quiet; then
             echo "No status changes to commit"
             exit 0
@@ -100,5 +110,8 @@ jobs:
           # run, our push fails with non-fast-forward. Rebasing handles the
           # race transparently. Discovered on the first hotfix attempt — the
           # CI was mid-run when a local hotfix push landed on main.
-          git pull --rebase origin main
+          # -X theirs: during a rebase "theirs" is the commit being replayed,
+          # i.e. the bot's. If something on main touched STATUS.md or the DB
+          # anyway, the bot's (newer) snapshot wins instead of dying mid-rebase.
+          git pull --rebase -X theirs origin main
           git push

@@ -68,7 +68,10 @@ adapters/
 docs/
   architecture.md      state diagram + adapter pattern + cadence reasoning
 reports/               historical STATUS.md snapshots (gitignored except in CI commits)
-.tmp/                  per-run audit dumps + SQLite (gitignored)
+data/
+  eval-watch.sqlite    run history + baseline anchor — COMMITTED so CI inherits
+                       it across runs (regression gate + histograms need it)
+.tmp/                  per-run audit dumps (gitignored)
 STATUS.md              latest report, committed back by CI
 ```
 

@@ -3,6 +3,35 @@
 Honest disclosure. V1 scope was deliberately cut; this file names what's
 deferred and why. Same pattern as the trilogy's KNOWN_ISSUES files.
 
+## V1.0.3 — regression gate was inert in CI + remaining push-race hole
+
+Two fixes, both surfaced while analyzing the failed 2026-06-10T11-25-24Z
+run (the run that motivated v1.0.2 — it executed the pre-v1.0.2 workflow,
+so the rebase fix never got exercised; the run's report and ~$2-3 of ARA
+spend were lost with the runner workspace).
+
+1. **The regression gate never fired in CI.** The baseline anchor and run
+   history lived only in SQLite at `.tmp/eval-watch.sqlite` — gitignored,
+   no cache step. Every CI run started with an empty DB, `get_baseline()`
+   returned `None`, and the gate took the "first run, nothing to compare"
+   path. The 4/8 baseline existed only on Anderson's machine; histograms
+   in CI would always render a single point. **Fix:** the DB moved to
+   `data/eval-watch.sqlite`, committed to the repo (45KB, monthly write
+   cadence, pruned at 24 runs — binary-in-git is a non-issue at this
+   scale). The bot commit now includes it, so baseline + history persist
+   across CI runs with zero new infrastructure. This supersedes the V1.1
+   plan to rehydrate SQLite from the `reports/` markdown archive — 
+   persisting the source of truth beats re-parsing its rendering.
+
+2. **Overlapping runs would die mid-rebase.** v1.0.2's `git pull --rebase`
+   handles code commits landing mid-run, but two overlapping CI runs both
+   commit `STATUS.md` (and now the DB) — the second run's rebase hits a
+   content conflict and fails harder than the original race. **Fix:** a
+   workflow `concurrency` group (`cancel-in-progress: false` — queue,
+   don't kill a mid-flight paid eval) serializes runs, plus `-X theirs`
+   on the rebase as a belt-and-suspenders so the bot's newer snapshot
+   wins any residual conflict instead of stranding the rebase.
+
 ## V1.0.2 hotfix — bot push race condition
 
 The first hotfix verification surfaced a related issue: the workflow's
@@ -59,13 +88,11 @@ are fresh.
   the September deadline, bump the action version pins to whatever
   supports Node.js 24 by then. Non-blocking for V1.0; surfaces as a
   warning in the GH Actions logs.
-- **CI SQLite resets every run.** GitHub Actions checks out a fresh
-  workspace each time, so the SQLite history doesn't persist across
-  cron runs. Historical reports live in `reports/<run_id>.md` (which
-  IS committed back to the repo). V1.1 should rehydrate SQLite from
-  the `reports/` archive at the start of each CI run so the regression
-  gate + histograms work with full history. For V1.0, the per-run
-  STATUS.md is still a complete snapshot.
+- ~~**CI SQLite resets every run.**~~ Fixed in v1.0.3 — the DB is now
+  committed at `data/eval-watch.sqlite` and included in the bot commit,
+  so baseline + history persist across CI runs. (The original V1.1 plan
+  was to rehydrate from `reports/`; committing the DB is simpler and
+  not lossy.)
 
 ## V1 status: v1.0 shipped 2026-06-10 (v1.0.1 hotfix same day)
 

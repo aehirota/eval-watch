@@ -35,7 +35,10 @@ siblings:
 
 # ─── Storage ──────────────────────────────────────────────
 storage:
-  sqlite_path: .tmp/eval-watch.sqlite
+  # Committed to the repo (not .tmp/) so CI inherits the baseline anchor and
+  # run history — without this, every GH Actions run starts with an empty DB
+  # and the regression gate silently no-ops. The bot commit includes this file.
+  sqlite_path: data/eval-watch.sqlite
   # Older runs retained for histogram rendering. Beyond N runs, oldest are
   # pruned (but kept in reports/ archive).
   retain_runs: 24
