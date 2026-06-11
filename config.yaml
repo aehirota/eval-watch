@@ -16,12 +16,15 @@ siblings:
     # eval-watch invokes with --domain flags to subset to the 8 golden picks
     # below (preserves diagnostic coverage at ~60% cost reduction).
     golden_subset:
-      - retool.com       # clean buyer-fit
-      - stripe.com       # clean buyer-fit at scale
+      - retool.com       # buyer-class mid fit (the only validated buyer-class pass)
+      - stripe.com       # stage disqualifier honored (Series D+ at scale)
       - vercel.com       # disqualifier override (the architectural differentiator)
-      - anthropic.com    # disqualifier honored (non-buyer)
-      - clay.com         # peer-vendor edge case
-      - apollo.io        # peer-vendor edge case
+      - gymshark.com     # sector disqualifier honored (D2C non-buyer)
+                         # (replaced anthropic.com 2026-06-11 — it was never an
+                         # ARA golden; eval_runner exited 2 and the adapter read
+                         # that as a permanent failure)
+      - clay.com         # peer-gtm-vendor disqualified (re-curated 2026-06-11)
+      - apollo.io        # peer-gtm-vendor disqualified (re-curated 2026-06-11)
       - deloitte.com     # hard disqualifier (consultancy)
       - mckinsey.com     # hard disqualifier (consultancy)
   sm:

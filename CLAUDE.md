@@ -33,16 +33,16 @@ The pattern: rules that matter live in code (or in CI), not in operator vigilanc
 
 ## Eight-golden ARA subset
 
-Subset that preserves diagnostic coverage of the ICP-handling range at ~60% cost reduction vs. the full 20 goldens.
+Subset that preserves diagnostic coverage of the ICP-handling range at ~60% cost reduction vs. the full 20 goldens. Corrected 2026-06-11: `anthropic.com` was in the subset but was never an ARA golden (`eval_runner.py --domain anthropic.com` exits 2, which the adapter read as a permanent failure) — swapped for `gymshark.com`, the actual "non-buyer sector disqualifier" golden. Class labels below now match the goldens' real expectations (stripe was mislabeled "clean buyer-fit at scale"; it's a stage-disqualifier golden).
 
 | Golden | Class | Drift to catch |
 |---|---|---|
-| retool.com | Clean buyer-fit | Regression on the canonical buyer-fit case |
-| stripe.com | Clean buyer-fit at scale | Regression on the well-known company case |
+| retool.com | Buyer-class mid fit (only validated buyer-class pass) | Regression on the genuine buyer case |
+| stripe.com | Stage disqualifier honored (Series D+ at scale) | Stage discipline on well-known companies |
 | vercel.com | Disqualifier override | The architectural differentiator (Series F overridden) |
-| anthropic.com | Disqualifier honored (non-buyer) | False fits creeping in |
-| clay.com | Peer-vendor edge case | Vendor/buyer confusion |
-| apollo.io | Peer-vendor edge case | Same |
+| gymshark.com | Sector disqualifier honored (D2C non-buyer) | False fits creeping in |
+| clay.com | Peer-gtm-vendor disqualified (re-curated 2026-06-11) | Vendor/buyer confusion |
+| apollo.io | Peer-gtm-vendor disqualified (re-curated 2026-06-11) | Same |
 | deloitte.com | Hard disqualifier (consultancy) | Baseline for "honored cleanly" |
 | mckinsey.com | Hard disqualifier (consultancy) | Redundancy with Deloitte (catches if just one drifts) |
 

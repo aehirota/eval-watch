@@ -85,16 +85,16 @@ Not a one-shot. A way of thinking that shows up across surfaces — and across f
 
 ## Eight-golden ARA subset
 
-Covers the four diagnostic classes that matter, ~60% cost reduction vs full 20-golden eval:
+Covers the four diagnostic classes that matter, ~60% cost reduction vs full 20-golden eval (subset corrected 2026-06-11 — see CLAUDE.md):
 
 | Golden | Class | Drift to catch |
 |---|---|---|
-| retool.com | Clean buyer-fit | Regression on the canonical buyer-fit case |
-| stripe.com | Clean buyer-fit at scale | Regression on the well-known company case |
+| retool.com | Buyer-class mid fit (only validated buyer-class pass) | Regression on the genuine buyer case |
+| stripe.com | Stage disqualifier honored (Series D+ at scale) | Stage discipline on well-known companies |
 | vercel.com | Disqualifier override | The architectural differentiator (Series F overridden) |
-| anthropic.com | Disqualifier honored (non-buyer) | False fits creeping in |
-| clay.com | Peer-vendor edge case | Vendor/buyer confusion |
-| apollo.io | Peer-vendor edge case | Same |
+| gymshark.com | Sector disqualifier honored (D2C non-buyer) | False fits creeping in |
+| clay.com | Peer-gtm-vendor disqualified | Vendor/buyer confusion |
+| apollo.io | Peer-gtm-vendor disqualified | Same |
 | deloitte.com | Hard disqualifier (consultancy) | Baseline for "honored cleanly" |
 | mckinsey.com | Hard disqualifier (consultancy) | Redundancy w/ Deloitte |
 
