@@ -1,16 +1,16 @@
 # eval-watch status
 
-> **✗ 1/4 siblings failing** · **$2.900** total · **652.6s** wall-clock
-> Last updated: 2026-08-01 10:40 UTC · Triggered by: `ci` · Run: `2026-08-01T10-40-14Z`
+> **✗ 1/4 siblings failing** · **$2.900** total · **855.4s** wall-clock
+> Last updated: 2026-09-01 13:56 UTC · Triggered by: `ci` · Run: `2026-09-01T13-56-33Z`
 
 ## Per-sibling
 
 | Sibling | Goldens | Cost | Wall-clock | Notes |
 |---|---|---|---|---|
-| **ARA** | 7/8 ✗ | $2.600 | 9.2m | failing: `retool.com` |
+| **ARA** | 7/8 ✗ | $2.600 | 12.4m | failing: `retool.com` |
 | **SM** | 5/5 ✓ | $0 | 1.4s | pytest evals/replay/ |
-| **MPA** | 22/22 ✓ | $0 | 1.1s | pytest evals/ |
-| **OCC** | 4/4 ✓ | $0.300 | 1.6m | python evals/eval_runner.py |
+| **MPA** | 22/22 ✓ | $0 | 1.2s | pytest evals/ |
+| **OCC** | 4/4 ✓ | $0.300 | 1.9m | python evals/eval_runner.py |
 
 ## Regression gate
 
@@ -29,12 +29,12 @@ _(1 golden(s) failing in both baseline and current — pre-existing, not regress
 
 | Run | Cost | Status |
 |---|---|---|
-| `2026-08-01T10-40-14Z` | $2.900 | ✗ ← current |
+| `2026-09-01T13-56-33Z` | $2.900 | ✗ ← current |
+| `2026-08-01T10-40-14Z` | $2.900 | ✗ |
 | `2026-07-01T12-07-14Z` | $2.900 | ✓ |
 | `2026-06-11T18-04-41Z` | $2.900 | ✓ |
 | `2026-06-11T16-24-29Z` | $2.900 | ✗ |
 | `2026-06-11T13-33-51Z` | $0.300 | ✓ |
-| `2026-06-10T02-10-44Z` | $0 | ✓ |
 
 ## Score histograms (last 6 runs, oldest → newest)
 
@@ -42,23 +42,22 @@ _(1 golden(s) failing in both baseline and current — pre-existing, not regress
 
 | Dimension | Median trend | Current | Baseline | Drift |
 |---|---|---|---|---|
-| `critic_score` | `██▄█▁` | 4.20 | 4.50 | ↓6.7% |
-| `fit_score` | `█▁▁▁▁` | 0.00 | 1.00 | ↓100.0% |
-| `gtm_maturity_confidence` | `▅▅▅▅▅` | 0.95 | 0.95 | ↓0.0% |
-| `icp_confidence` | `▅▅▅▅▅` | 0.95 | 0.95 | ↓0.0% |
-| `revops_maturity` | `▅▅▁█▁` | 1.00 | 2.00 | ↓50.0% |
+| `critic_score` | `██▄█▁█` | 4.50 | 4.50 | ↓0.0% |
+| `fit_score` | `█▁▁▁▁▁` | 0.00 | 1.00 | ↓100.0% |
+| `gtm_maturity_confidence` | `▅▅▅▅▅▅` | 0.95 | 0.95 | ↓0.0% |
+| `icp_confidence` | `▅▅▅▅▅▅` | 0.95 | 0.95 | ↓0.0% |
+| `revops_maturity` | `▅▅▁█▁▁` | 1.00 | 2.00 | ↓50.0% |
 
 ### OCC
 
 | Dimension | Median trend | Current | Baseline | Drift |
 |---|---|---|---|---|
-| `revisions_used` | `▁▁▁█▁` | 0.00 | — | — |
+| `revisions_used` | `▁▁▁█▁█` | 0.50 | — | — |
 
 ### Drift candidates
 
 _(Drift > ±5.0% from baseline. Not yet a regression — flagged for watch.)_
 
-- **ARA** `critic_score` — median ↓ from 4.50 to 4.20 (↓6.7%)
 - **ARA** `fit_score` — median ↓ from 1.00 to 0.00 (↓100.0%)
 - **ARA** `revops_maturity` — median ↓ from 2.00 to 1.00 (↓50.0%)
 
