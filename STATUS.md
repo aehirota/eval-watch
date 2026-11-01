@@ -1,39 +1,40 @@
 # eval-watch status
 
-> **✓ All siblings green** · **$2.900** total · **602.2s** wall-clock
-> Last updated: 2026-10-01 16:00 UTC · Triggered by: `ci` · Run: `2026-10-01T16-00-47Z`
+> **✗ 1/4 siblings failing** · **$2.900** total · **748.1s** wall-clock
+> Last updated: 2026-11-01 15:46 UTC · Triggered by: `ci` · Run: `2026-11-01T15-46-43Z`
 
 ## Per-sibling
 
 | Sibling | Goldens | Cost | Wall-clock | Notes |
 |---|---|---|---|---|
-| **ARA** | 8/8 ✓ | $2.600 | 8.8m | python evals/eval_runner.py --domain <golden> × N |
-| **SM** | 5/5 ✓ | $0 | 1.1s | pytest evals/replay/ |
-| **MPA** | 22/22 ✓ | $0 | 850ms | pytest evals/ |
-| **OCC** | 4/4 ✓ | $0.300 | 1.2m | python evals/eval_runner.py |
+| **ARA** | 7/8 ✗ | $2.600 | 11.1m | failing: `retool.com` |
+| **SM** | 5/5 ✓ | $0 | 1.5s | pytest evals/replay/ |
+| **MPA** | 22/22 ✓ | $0 | 1.2s | pytest evals/ |
+| **OCC** | 4/4 ✓ | $0.300 | 1.3m | python evals/eval_runner.py |
 
 ## Regression gate
 
 Baseline: `2026-06-09T23-04-31Z`
 
 
-✓ **4 newly fixed:**
+✓ **3 newly fixed:**
 
 - **ARA** `anthropic.com` — was failing in baseline, now passing
 - **ARA** `apollo.io` — was failing in baseline, now passing
 - **ARA** `clay.com` — was failing in baseline, now passing
-- **ARA** `retool.com` — was failing in baseline, now passing
+
+_(1 golden(s) failing in both baseline and current — pre-existing, not regressions.)_
 
 ## Cost trend
 
 | Run | Cost | Status |
 |---|---|---|
-| `2026-10-01T16-00-47Z` | $2.900 | ✓ ← current |
+| `2026-11-01T15-46-43Z` | $2.900 | ✗ ← current |
+| `2026-10-01T16-00-47Z` | $2.900 | ✓ |
 | `2026-09-01T13-56-33Z` | $2.900 | ✗ |
 | `2026-08-01T10-40-14Z` | $2.900 | ✗ |
 | `2026-07-01T12-07-14Z` | $2.900 | ✓ |
 | `2026-06-11T18-04-41Z` | $2.900 | ✓ |
-| `2026-06-11T16-24-29Z` | $2.900 | ✗ |
 
 ## Score histograms (last 6 runs, oldest → newest)
 
@@ -41,24 +42,24 @@ Baseline: `2026-06-09T23-04-31Z`
 
 | Dimension | Median trend | Current | Baseline | Drift |
 |---|---|---|---|---|
-| `critic_score` | `█▄█▁██` | 4.50 | 4.50 | ↓0.0% |
+| `critic_score` | `▄█▁██▄` | 4.35 | 4.50 | ↓3.3% |
 | `fit_score` | `▅▅▅▅▅▅` | 0.00 | 1.00 | ↓100.0% |
 | `gtm_maturity_confidence` | `▅▅▅▅▅▅` | 0.95 | 0.95 | ↓0.0% |
 | `icp_confidence` | `▅▅▅▅▅▅` | 0.95 | 0.95 | ↓0.0% |
-| `revops_maturity` | `▆▂█▂▂▁` | 0.50 | 2.00 | ↓75.0% |
+| `revops_maturity` | `▂█▂▂▁█` | 2.50 | 2.00 | ↑25.0% |
 
 ### OCC
 
 | Dimension | Median trend | Current | Baseline | Drift |
 |---|---|---|---|---|
-| `revisions_used` | `▁▁█▁█▁` | 0.00 | — | — |
+| `revisions_used` | `▁█▁█▁▁` | 0.00 | — | — |
 
 ### Drift candidates
 
 _(Drift > ±5.0% from baseline. Not yet a regression — flagged for watch.)_
 
 - **ARA** `fit_score` — median ↓ from 1.00 to 0.00 (↓100.0%)
-- **ARA** `revops_maturity` — median ↓ from 2.00 to 0.50 (↓75.0%)
+- **ARA** `revops_maturity` — median ↑ from 2.00 to 2.50 (↑25.0%)
 
 ---
 
